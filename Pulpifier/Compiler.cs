@@ -453,7 +453,7 @@ public static partial class Compiler {
 						if (editorLine) {
 							editorLine = false;
 							part = BookTag.FormatText(part);
-							htmlParts.Add($"<p class='e'><span class='upper'>Editor's Note:</span> {part}</p>");
+							htmlParts.Add($"<p class='e'>[<span class='upper'>Editor's Note</span>] {part}</p>");
 						} else if (part.StartsWith("<e>")) {
 							if (!part.EndsWith("</e>")) throw new Exception("Bad editor's note end.");
 							editorLine = true;
