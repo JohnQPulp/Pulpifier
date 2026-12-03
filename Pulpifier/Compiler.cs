@@ -51,6 +51,7 @@ public static partial class Compiler {
 		string[] pulpLines = pulpText.Split('\n');
 
 		bool speakerCounterEnabled = true;
+		bool thinkerAsSpeaker = false;
 		Dictionary<string, string> characterNames = new() { { "author", "" } };
 		Dictionary<string, string> characterExpressions = new();
 		Dictionary<string, int> characterExpressionCounters = new();
@@ -248,11 +249,16 @@ public static partial class Compiler {
 								if (string.Equals(value, "none", StringComparison.OrdinalIgnoreCase)) value = "";
 								if (value != "" && !characterNames.ContainsKey(value)) throw new Exception("Missing character name for speaker.");
 								activeSpeaker = value;
+								if (thinkerAsSpeaker && activeThinker != "") throw new Exception("Need to reset thinker before setting speaker in thinker-as-speaker mode.");
 								break;
 							case 't':
 								ThrowIfBadKey(key);
 								if (string.Equals(value, "none", StringComparison.OrdinalIgnoreCase)) value = "";
 								if (value != "" && !characterNames.ContainsKey(value)) throw new Exception("Missing character name for thinker.");
+								if (thinkerAsSpeaker) {
+									if (activeSpeaker != activeThinker) throw new Exception("Need to sync thinker and speaker before setting thinker in thinker-as-speaker mode.");
+									activeSpeaker = value;
+								}
 								activeThinker = value;
 								break;
 							case 'z':
@@ -304,6 +310,7 @@ public static partial class Compiler {
 							case 'h':
 								if (p != 0) throw new Exception("Header settings can only be declared on the first pulp line.");
 								if (value == "no-speaker-counter") speakerCounterEnabled = false;
+								if (value == "thinker-as-speaker") thinkerAsSpeaker = true;
 								break;
 							case 'm':
 								string[] modValues = value.Split(',');
@@ -501,7 +508,7 @@ public static partial class Compiler {
 					htmlLine = Regex.Replace(htmlLine, @"—(\S)", "—&#8288;$1");
 
 					sb.Append('`');
-					if (activeSpeaker != "" && activeThinker != "") throw new Exception("Can't have both active speaker and active thinker.");
+					if (activeSpeaker != "" && activeThinker != "" && !(thinkerAsSpeaker && activeSpeaker == activeThinker)) throw new Exception("Can't have both active speaker and active thinker.");
 					if (activeSpeaker != "" && !(cleanPulpLine.Contains('"') || (cleanPulpLine.Contains('“') && cleanPulpLine.Contains('”')))) throw new Exception("Active speaker on a quote-less line.");
 					if (frameNarrativeCount > 0) {
 						int speakerDepth = frameNarrativeCount + ((activeSpeaker != "" || activeThinker != "") ? 1 : 0);

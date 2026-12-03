@@ -140,6 +140,16 @@ public class CompilerTests {
 	[DataRow("αβγ\n", "αβγ\n\n")]
 	[DataRow("Foo\n", "Foo\no=foo,1\n")]
 	[DataRow("Foo\n", "Foo\no=foo,101\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=;t=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar;s=\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar;t=\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=;t=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar\n")]
 	public void Compiler_BuildHtml_GoodText(string rawText, string pulpText) {
 		Compiler.BuildHtml(rawText, pulpText);
 		Assert.IsTrue(Compiler.TryBuildHtml(rawText, pulpText, out string _));
@@ -271,6 +281,12 @@ public class CompilerTests {
 	[DataRow("José\n\nJosé\n", "José\n\n\nJosé\n\n")]
 	[DataRow("Foo\n", "Foo\no=foo,1,1\n")]
 	[DataRow("Foo\n", "Foo\no=foo,30.5\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar;s=\n")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar;t=\n")]
 	public void Compiler_BuildHtml_BadText(string rawText, string pulpText) {
 		Assert.IsFalse(Compiler.TryBuildHtml(rawText, pulpText, out string _));
 	}
@@ -478,9 +494,16 @@ public class CompilerTests {
 	[DataRow("“‘“Foo. Bar.”’”\n", "<span class='d'>“‘“Foo. Bar.”’”</span>\n\n", "“ ‘ “Foo. Bar.” ’ ”")]
 	[DataRow("\"Foo.\"\n", "\"Foo.\"\nn:foo=Foo Bar;s=foo\n", "<b class='speaker'>Foo Bar</b>")]
 	[DataRow("\"Foo.\"\n", "\"Foo.\"\nn:foo=Foo Bar;t=foo\n", "<b class='speaker'>Foo Bar (Thinking)</b>")]
+	[DataRow("\"Foo.\"\n", "\"Foo.\"\nn:foo=Foo Bar;t=foo\n", "c-foo.webp")]
+	[DataRow("\"Foo.\"\n", "\"Foo.\"\nn:foo=Foo Bar;t=foo;e:foo=mad\n", "c-foo-emad.webp")]
+	[DataRow("\"Foo.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo Bar;t=foo\n", "<b class='speaker'>Foo Bar (Thinking)</b>")]
+	[DataRow("\"Foo.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo Bar;t=foo\n", "c-foo-s.webp")]
+	[DataRow("\"Foo.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo Bar;t=foo;e:foo=mad\n", "c-foo-emad-s.webp")]
 	[DataRow("\"Foo. Bar.\"\n", "\"Foo.\"\nn:foo=?;s=foo\n\n\"Bar.\"\nn:foo=Foo Bar\n", "<b class='speaker'>?</b>")]
 	[DataRow("\"Foo. Bar.\"\n", "\"Foo.\"\nn:foo=?;s=foo\n\n\"Bar.\"\nn:foo=Foo Bar\n", "<b class='speaker'>Foo Bar</b>")]
 	[DataRow("\"Foo.\"\n", "\"Foo.\"\nn:foo=Foo <s>Bar</s>;s=foo\n", "<b class='speaker'>Foo <s>Bar</s></b>")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=;t=bar\n", "c-bar-s.webp")]
+	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n", "c-bar-s.webp")]
 	public void Compiler_BuildHtml_ContainsHtml(string rawText, string pulpText, string htmlSnippet) {
 		string html = Compiler.BuildHtml(rawText, pulpText);
 		Assert.Contains(htmlSnippet, html);
