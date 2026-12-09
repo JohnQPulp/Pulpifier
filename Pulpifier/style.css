@@ -215,6 +215,9 @@ body {
   margin: 1em auto;
   max-width: 200px;
 }
+#text u {
+  text-decoration: underline black 2px;
+}
 #foot > div:first-child {
   width: 20em;
   padding-left: 1em;
