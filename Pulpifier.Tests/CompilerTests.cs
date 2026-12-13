@@ -150,6 +150,11 @@ public class CompilerTests {
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar\n")]
+	[DataRow("Foo bar.\n", "Foo <d>dar</d>bar.\n\n")]
+	[DataRow("Foo bar.\n", "Foo bar.<d>dar</d>\n\n")]
+	[DataRow("Foo bar.\n", "Foo <d><book>Cup of Gold</book></d>bar.\n\n")]
+	[DataRow("Foo bar.\n", "Foo<d>doo</d> <d>dar</d>bar.\n\n")]
+	[DataRow("Foo. Bar.\n", "Foo.<d>Doo.</d>\n\n\nBar.<d>Dar.</d>\n\n")]
 	public void Compiler_BuildHtml_GoodText(string rawText, string pulpText) {
 		Compiler.BuildHtml(rawText, pulpText);
 		Assert.IsTrue(Compiler.TryBuildHtml(rawText, pulpText, out string _));
@@ -287,6 +292,11 @@ public class CompilerTests {
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar;s=\n")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar;t=\n")]
+	[DataRow("Foo bar.\n", "Foo<d>dar</d>bar.\n\n")]
+	[DataRow("Foo bar.\n", "Foo <d>dar</d> bar.\n\n")]
+	[DataRow("Foo bar.\n", "Foo <d>bar</d>.\n\n")]
+	[DataRow("Foo bar.\n", "Foo <d>dar<d>bar.\n\n")]
+	[DataRow("Foo. Bar.\n", "Foo.<d>\n\n\n</d>Bar.\n\n")]
 	public void Compiler_BuildHtml_BadText(string rawText, string pulpText) {
 		Assert.IsFalse(Compiler.TryBuildHtml(rawText, pulpText, out string _));
 	}
@@ -505,6 +515,8 @@ public class CompilerTests {
 	[DataRow("\"Foo.\"\n", "\"Foo.\"\nn:foo=Foo <s>Bar</s>;s=foo\n", "<b class='speaker'>Foo <s>Bar</s></b>")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=;t=bar\n", "c-bar-s.webp")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n", "c-bar-s.webp")]
+	[DataRow("Foo bar.\n", "Foo <d>dar</d>bar.\n\n", "Foo bar.")]
+	[DataRow("Foo bar.\n", "Foo <d><book>Cup of Gold</book></d>bar.\n\n", "Foo bar.")]
 	public void Compiler_BuildHtml_ContainsHtml(string rawText, string pulpText, string htmlSnippet) {
 		string html = Compiler.BuildHtml(rawText, pulpText);
 		Assert.Contains(htmlSnippet, html);
@@ -525,6 +537,8 @@ public class CompilerTests {
 	[DataRow("Foo\n\nBar\n", "Foo\no=o1,50\n\nBar\no=o2\n", "o-o2.webp' class='c' style='--oHeight: 50'")]
 	[DataRow("“‘Foo. Bar.’”\n", "“‘Foo. Bar.’”\n\n", "“‘Foo. Bar.’”")]
 	[DataRow("“‘“Foo. Bar.”’”\n", "“‘“Foo. Bar.”’”\n\n", "“‘“Foo. Bar.”’”")]
+	[DataRow("Foo bar.\n", "Foo <d>dar</d>bar.\n\n", "dar")]
+	[DataRow("Foo bar.\n", "Foo <d><book>Cup of Gold</book></d>bar.\n\n", "Cup of Gold")]
 	public void Compiler_BuildHtml_DoesNotContainsHtml(string rawText, string pulpText, string htmlSnippet) {
 		string html = Compiler.BuildHtml(rawText, pulpText);
 		Assert.DoesNotContain(htmlSnippet, html);

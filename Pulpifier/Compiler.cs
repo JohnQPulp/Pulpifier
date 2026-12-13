@@ -114,6 +114,7 @@ public static partial class Compiler {
 					}
 
 					string pulpLine = pulpLines[p].Replace("\uFEFF", string.Empty).Replace("\u200A…", "…").Replace("\u00a0", " ").Replace("“\u200a’", "“’").Replace("“\u200a‘", "“‘").Replace("’\u200a”", "’”");
+					pulpLine = Regex.Replace(pulpLine, "<d>.*?</d>", "");
 
 					string cleanPulpLine = Regex.Replace(pulpLine, "<[ef]>.*?</[ef]>", "");
 					ThrowIfContainsUnsupportedFontChars(cleanPulpLine);
