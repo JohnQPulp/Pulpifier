@@ -511,7 +511,7 @@ public static partial class Compiler {
 
 					sb.Append('`');
 					if (activeSpeaker != "" && activeThinker != "" && !(thinkerAsSpeaker && activeSpeaker == activeThinker)) throw new Exception("Can't have both active speaker and active thinker.");
-					if (activeSpeaker != "" && !(cleanPulpLine.Contains('"') || (cleanPulpLine.Contains('“') && cleanPulpLine.Contains('”')))) throw new Exception("Active speaker on a quote-less line.");
+					if (activeSpeaker != "" && activeThinker == "" && !(cleanPulpLine.Contains('"') || (cleanPulpLine.Contains('“') && cleanPulpLine.Contains('”')))) throw new Exception("Active speaker on a quote-less line.");
 					if (frameNarrativeCount > 0) {
 						int speakerDepth = frameNarrativeCount + ((activeSpeaker != "" || activeThinker != "") ? 1 : 0);
 						if (speakerDepth == 1 && !Regex.IsMatch(cleanPulpLine, "“.+”")) throw new Exception("Active level-1 speaker on a quote-less line.");

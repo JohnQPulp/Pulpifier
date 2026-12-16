@@ -150,6 +150,7 @@ public class CompilerTests {
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;s=foo\n\n\"Bar.\"\nn:bar=Bar;s=bar\n")]
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nh=thinker-as-speaker;n:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=bar\n")]
+	[DataRow("Foo.\n", "Foo.\nh=thinker-as-speaker;n:foo=Foo;t=foo\n")]
 	[DataRow("Foo bar.\n", "Foo <d>dar</d>bar.\n\n")]
 	[DataRow("Foo bar.\n", "Foo bar.<d>dar</d>\n\n")]
 	[DataRow("Foo bar.\n", "Foo <d><book>Cup of Gold</book></d>bar.\n\n")]
