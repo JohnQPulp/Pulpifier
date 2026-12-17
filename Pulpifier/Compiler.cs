@@ -52,6 +52,7 @@ public static partial class Compiler {
 
 		bool speakerCounterEnabled = true;
 		bool thinkerAsSpeaker = false;
+		bool noExpressions = false;
 		Dictionary<string, string> characterNames = new() { { "author", "" } };
 		Dictionary<string, string> characterExpressions = new();
 		Dictionary<string, int> characterExpressionCounters = new();
@@ -313,6 +314,7 @@ public static partial class Compiler {
 								if (p != 0) throw new Exception("Header settings can only be declared on the first pulp line.");
 								if (value == "no-speaker-counter") speakerCounterEnabled = false;
 								if (value == "thinker-as-speaker") thinkerAsSpeaker = true;
+								if (value == "no-expressions") noExpressions = true;
 								break;
 							case 'm':
 								string[] modValues = value.Split(',');
@@ -430,7 +432,7 @@ public static partial class Compiler {
 							string name = activeCharacters[i];
 							if (name != "") {
 								if (name.Contains('!')) throw new Exception("Name should not contain exclamations.");
-								string file = GetCharacterFile(name, characterAges, characterExpressions, characterExpressionCounters, characterExtras, activeSpeaker, activeThinker, speakerCounterEnabled, characterCounterOverrides);
+								string file = GetCharacterFile(name, characterAges, characterExpressions, characterExpressionCounters, characterExtras, activeSpeaker, activeThinker, speakerCounterEnabled, noExpressions, characterCounterOverrides);
 								imageFiles.TryAdd(file, new ImageMetadata(p));
 								imageFiles[file].ForegroundPulpLine ??= p;
 								images.Append($"<img src='{directory}{file}.{imageExtension}' class='p-{i + 1}/{denominator}' ");
@@ -528,7 +530,7 @@ public static partial class Compiler {
 						if (modifiers.ContainsKey(Modifier.NoSpeaker)) {
 							speakers.Add("");
 						} else {
-							string file = GetCharacterFile(active, characterAges, characterExpressions, characterExpressionCounters, characterExtras, activeSpeaker, activeThinker, speakerCounterEnabled, characterCounterOverrides);
+							string file = GetCharacterFile(active, characterAges, characterExpressions, characterExpressionCounters, characterExtras, activeSpeaker, activeThinker, speakerCounterEnabled, noExpressions, characterCounterOverrides);
 							imageFiles.TryAdd(file, new ImageMetadata(p));
 
 							if (activeCharacters.All(c => c != active)) {
@@ -608,7 +610,7 @@ public static partial class Compiler {
 
 	private static readonly string?[] ExpressionVariationArr = [null, "2", null, "2", "3", null, "3", "2"];
 
-	private static string GetCharacterFile(string name,  Dictionary<string, string> ages, Dictionary<string, string> expressions, Dictionary<string, int> characterExpressionCounters, Dictionary<string, string[]> extras, string speaker, string thinker, bool speakerCounterEnabled, Dictionary<string, string> counterOverrides) {
+	private static string GetCharacterFile(string name,  Dictionary<string, string> ages, Dictionary<string, string> expressions, Dictionary<string, int> characterExpressionCounters, Dictionary<string, string[]> extras, string speaker, string thinker, bool speakerCounterEnabled, bool noExpressions, Dictionary<string, string> counterOverrides) {
 		string file = "c-" + name;
 		if (ages.TryGetValue(name, out string age) && age != string.Empty) file += "-a" + age;
 		if (extras.TryGetValue(name, out string[] xarr)) {
@@ -616,19 +618,24 @@ public static partial class Compiler {
 				file += "-x" + extra;
 			}
 		}
-		if (expressions.TryGetValue(name, out string? expression) && !IsNeutralExpression(expression)) {
-			file += "-e" + expression;
+
+		if (!noExpressions) {
+			if (expressions.TryGetValue(name, out string? expression) && !IsNeutralExpression(expression)) {
+				file += "-e" + expression;
+			}
+
+			counterOverrides.TryGetValue(name, out string? expressionVariationOverride);
+			if (name == speaker) {
+				file += "-s";
+				int counterIndex = (characterExpressionCounters[name] - 1) % ExpressionVariationArr.Length;
+				if (expressionVariationOverride == "1") throw new Exception("Bad override value.");
+				if (speakerCounterEnabled) file += (expressionVariationOverride ?? ExpressionVariationArr[counterIndex] ?? "");
+			} else if (characterExpressionCounters.TryGetValue(name, out int counter) || expressionVariationOverride != null) {
+				int counterIndex = (counter - 1) % ExpressionVariationArr.Length;
+				if (speakerCounterEnabled && expressionVariationOverride != "") file += "-" + (expressionVariationOverride ?? ExpressionVariationArr[counterIndex] ?? "1");
+			}
 		}
-		counterOverrides.TryGetValue(name, out string? expressionVariationOverride);
-		if (name == speaker) {
-			file += "-s";
-			int counterIndex = (characterExpressionCounters[name] - 1) % ExpressionVariationArr.Length;
-			if (expressionVariationOverride == "1") throw new Exception("Bad override value.");
-			if (speakerCounterEnabled) file += (expressionVariationOverride ?? ExpressionVariationArr[counterIndex] ?? "");
-		} else if (characterExpressionCounters.TryGetValue(name, out int counter) || expressionVariationOverride != null) {
-			int counterIndex = (counter - 1) % ExpressionVariationArr.Length;
-			if (speakerCounterEnabled && expressionVariationOverride != "") file += "-" + (expressionVariationOverride ?? ExpressionVariationArr[counterIndex] ?? "1");
-		}
+
 		return file;
 	}
 
