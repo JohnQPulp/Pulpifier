@@ -216,7 +216,8 @@ body {
   max-width: 200px;
 }
 #text u {
-  text-decoration: underline black 2px;
+  text-decoration: underline black 0.08em;
+  text-underline-offset: 0.1em;
 }
 #foot > div:first-child {
   width: 20em;
