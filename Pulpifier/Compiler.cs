@@ -509,7 +509,7 @@ public static partial class Compiler {
 					htmlLine = Regex.Replace(htmlLine, "^(.*?)<f>(.*?)</f>(.*?)$", "$1<sup>†</sup>$3<p class='f'><sup>†</sup>$2</p>");
 					if (Regex.IsMatch(htmlLine, "</?[ef]>")) throw new Exception("Leaked tag.");
 					htmlLine = Regex.Replace(htmlLine, @"(\S)—", "$1&#8288;—");
-					htmlLine = Regex.Replace(htmlLine, @"—(\S)", "—&#8288;$1");
+					htmlLine = Regex.Replace(htmlLine, @"(\s)—(\S)", "$1—&#8288;$2");
 
 					sb.Append('`');
 					if (activeSpeaker != "" && activeThinker != "" && !(thinkerAsSpeaker && activeSpeaker == activeThinker)) throw new Exception("Can't have both active speaker and active thinker.");

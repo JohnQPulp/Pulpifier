@@ -518,6 +518,10 @@ public class CompilerTests {
 	[DataRow("\"Foo.\"\n\n\"Bar.\"\n", "\"Foo.\"\nn:foo=Foo;t=foo\n\n\"Bar.\"\nn:bar=Bar;t=;s=bar\n", "c-bar-s.webp")]
 	[DataRow("Foo bar.\n", "Foo <d>dar</d>bar.\n\n", "Foo bar.")]
 	[DataRow("Foo bar.\n", "Foo <d><book>Cup of Gold</book></d>bar.\n\n", "Foo bar.")]
+	[DataRow("Foo—Bar.\n", "Foo—Bar.\n\n", "Foo&#8288;—Bar.")]
+	[DataRow("“Foo”—Bar.\n", "“Foo”—Bar.\n\n", "&#8288;—Bar.")]
+	[DataRow("Foo—“Bar.”\n", "Foo—“Bar.”\n\n", "Foo&#8288;—")]
+	[DataRow("Foo —Bar.\n", "Foo —Bar.\n\n", "Foo —&#8288;Bar.")]
 	public void Compiler_BuildHtml_ContainsHtml(string rawText, string pulpText, string htmlSnippet) {
 		string html = Compiler.BuildHtml(rawText, pulpText);
 		Assert.Contains(htmlSnippet, html);
